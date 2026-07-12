@@ -50,9 +50,9 @@
 
 ## 基本方針
 
-### Native-first
+### プラットフォーム API の活用
 
-十分に使えるプラットフォーム機能がある場合は、それを優先して使う。
+十分に使えるプラットフォーム機能がある場合は、それを使う。独自実装を避けることでコード量を抑え、ブラウザが持つアクセシビリティや interaction model を活かせる。
 
 例:
 
@@ -60,7 +60,7 @@
 - Tooltip / Popover 系は Popover API や CSS Anchor Positioning を検討する。
 - Accordion は `<details>` / `<summary>` を標準とし、animation-first の用途だけ明示的な button / panel 構造を使う。
 
-ライブラリは、ブラウザが既に持っているアクセシビリティや interaction model を無理に再実装しない。足りない部分だけを薄く補う。
+足りない部分だけを薄く補う。
 
 ### Light DOM
 

@@ -6,7 +6,7 @@
 
 ライブラリ全体の方針は [Plain Elements ライブラリ計画](./plain-elements-plan.md) を参照する。Dialog はその最初の実装対象であり、以下を検証する。
 
-- Baseline 機能を優先する Native-first 方針
+- ネイティブ `<dialog>` を活かす実装方針
 - Light DOM
 - 作者が書いた HTML 構造を変更しない
 - 外部 trigger 対応
@@ -26,7 +26,7 @@ Base UI は `Root` / `Trigger` / `Popup` / `Backdrop` / `Title` / `Description` 
 - nested dialog の扱いを仕様化する。
 - open / closed だけでなく transition 用 data 属性を将来検討する。
 
-## Dialog 固有の Native-first 方針
+## ネイティブ `<dialog>` の利用
 
 Dialog のモーダル挙動は、必ずネイティブの `<dialog>` 要素と `HTMLDialogElement.showModal()` で実現する。
 
@@ -431,7 +431,7 @@ Plain Elements の Dialog MVP は必ず modal dialog として扱い、`showModa
 - alert dialog は `data-dialog-alert` または別 component として、`role="alertdialog"`、description 必須、dismiss 制限を検討する。
 - drawer は dialog とは別 component にする。見た目は CSS で実現できても、dismiss / nested / scroll lock の期待値が違う。
 
-Native-first 方針では、これらを 1 つの巨大な Dialog API にまとめすぎない。
+プラットフォームに任せられる部分は任せるため、これらを 1 つの巨大な Dialog API にまとめすぎない。
 
 ## Nested Dialog
 

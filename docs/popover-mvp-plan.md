@@ -20,7 +20,7 @@ Base UI から次の contract を取り入れる。
 - 閉じたときは必要に応じて trigger へ focus を戻す
 - `side` / `align` / offset / collision padding と、解決後の配置を data 属性で公開する
 
-React、portal、Floating UI、modal focus trap、animation lifecycle は採用しない。Plain Elements の Light DOM・構造不変・native-first 方針へ合わせる。
+React、portal、Floating UI、modal focus trap、animation lifecycle は採用しない。Plain Elements の Light DOM・構造不変の方針へ合わせる。
 
 ## 推奨マークアップ
 

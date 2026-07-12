@@ -6,7 +6,7 @@ Plain Elements adds behavior — not markup or styling — to the HTML you alrea
 
 - **Styleless** — you style everything with your own CSS. No design opinions ship with the library.
 - **Accessible** — native semantics, ARIA, keyboard interaction, and focus management are handled for you.
-- **Native-first** — built on platform APIs (`<dialog>`, the Popover API, `<details>`/`<summary>`) instead of reimplementing them.
+- **Built on platform APIs** — uses `<dialog>`, the Popover API, and `<details>`/`<summary>` where they keep implementation small and accessibility sound, instead of reimplementing them.
 - **Framework-agnostic** — plain custom elements, usable with any framework or none.
 
 Documentation: <https://plain-elements.com/>

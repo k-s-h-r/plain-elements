@@ -28,7 +28,7 @@
 
 - TypeScript の strict mode を維持し、公開 API とイベント detail には明示的な型を付けます。
 - 既存コードに合わせ、インデントはスペース2つ、文字列はダブルクォート、文末にはセミコロンを使います。
-- platform に十分な機能がある場合は、独自実装より native API を優先します。
+- 実装量の削減とアクセシビリティの観点から、十分に使える platform API は積極的に使います。
 - Shadow DOM は使いません。Custom Element は描画ではなく lifecycle、listener、observer、状態同期の境界として使います。
 - 利用者が用意した HTML 構造を変更しません。要素の生成、ラップ、移動、並べ替え、削除、`innerHTML` の書き換え、portal の作成は避けてください。
 - DOM への変更は、仕様化された `data-*`、`aria-*`、ID、`tabindex`、および位置計算に必要な最小限の inline style に限定します。
