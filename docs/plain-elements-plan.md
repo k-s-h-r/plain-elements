@@ -1,330 +1,54 @@
-# Plain Elements ライブラリ計画
+# Plain Elements の設計方針
 
-## 目的
+Plain Elements は、作者が書いた HTML にアクセシブルな振る舞いを加える Web Components ライブラリです。作者が HTML と CSS を決め、ライブラリが操作や状態の同期を補います。CMS や静的サイトでの利用と、アプリケーションからのイベント購読や動的更新の両方を想定しています。
 
-親アプリケーション側から自由にスタイルを当てられる、アクセシブルな UI primitive ライブラリを Web Components で作る。
+## ブラウザとライブラリが担う動作
 
-対象コンポーネントの例:
+コンポーネントを設計するときは、対象ブラウザで必要な振る舞いを一つずつ確認してください。
 
-- Dialog
-- Tooltip
-- Accordion
-- Collapsible
-- Tabs
-- Popover
-- Menu
+1. 表示、開閉、フォーカス、キー操作、支援技術に伝える意味について、利用者に見える振る舞いを決めます。JavaScript の読み込み前にどの内容や操作を利用できるかも明記します。
+2. 標準 HTML や API が要件を満たす部分はブラウザに任せます。HTML だけで用途を満たせる場合は、その例を案内します。
+3. 不足する操作や状態の同期を Custom Element で補います。ブラウザが開閉を管理する場合は、その状態から公開属性を同期します。
 
-コンポーネント別メモ:
+たとえば、Dialog のモーダル表示には `showModal()` を使います。Tabs は作者が書いたボタンに、タブ固有の選択状態、ARIA、矢印キー操作を加えます。Popover は表示をブラウザに任せ、入れ子の閉じ方をライブラリで制御します。標準動作への切り替えを検討するときも、既存の公開動作をブラウザテストと照合してください。[Dialog](dialog-mvp-plan.md)・[Tabs](tabs-mvp-plan.md)・[Popover](popover-mvp-plan.md)
 
-- [Dialog MVP 要件・設計・タスク](./dialog-mvp-plan.md)
-- [Tooltip MVP 要件・設計・残タスク](./tooltip-mvp-plan.md)
-- [Popover MVP 要件・設計・残タスク](./popover-mvp-plan.md)
-- [Tabs MVP 要件・設計・残タスク](./tabs-mvp-plan.md)
-- [Accordion MVP 要件・設計・残タスク](./accordion-mvp-plan.md)
-- [Collapsible MVP 要件・設計・残タスク](./collapsible-mvp-plan.md)
+## Light DOM と属性
 
-ライブラリは npm package と ESM / IIFE バンドルとして提供する。利用者はパッケージを読み込み、自分で用意した HTML と CSS に振る舞いを追加する。コンポーネントは保守と挙動の検証がしやすいよう、小さく、明示的で、読みやすく保つ。
+- 作者が書いた host と子要素をそのまま使います。既存の要素を作成・削除・移動したり、ラップしたりする操作はコンポーネントの範囲外です。Shadow DOM、portal、`innerHTML` による描画も同様です。
+- 変更する DOM 属性は各仕様で明記します。状態用の `data-*`、`aria-*`、`role`、`id`、`tabindex` と、動作に必要な `open`、`hidden`、`inert`、`popover` などが該当します。インラインスタイルは位置、寸法、開閉アニメーションの制御に必要な宣言に絞ります。
+- コンポーネントは利用者向けの見た目を同梱しません。作者は公開された `data-*`、CSS カスタムプロパティ、標準セレクタでスタイルを指定します。host のレイアウトが不要なら作者の CSS で `display: contents` を指定できます。
+- 接続時に要素を解決し、DOM や設定の変更に追従します。切断時にリスナー、observer、保留中の処理を破棄します。管理対象から外れた要素の属性の扱いは個別仕様と既存テストを確認します。新規実装では管理した属性や style 宣言の元の値を保持し、管理を終えるときに復元します。
 
-## 対象利用シーン
+属性名、イベント、命令的 API の共通方針は [公開 API の設計判断](api-consistency-decision.md) にあります。
 
-主な利用シーンは CMS、LP、コーポレートサイト、メディアサイト、静的サイトなどの一般的な Web サイトである。
+## 実装済みのコンポーネント
 
-ただし、Web アプリケーションでの利用も明確に対象に含める。簡易スクリプト集ではなく、安定した公開 API とテストを備えた UI primitive ライブラリを目指す。
+| 用途 | コンポーネント | 主な動作 |
+| --- | --- | --- |
+| モーダルで確認や入力を行う | [Dialog](dialog-mvp-plan.md) | `<dialog>` のモーダル表示に、トリガー、ラベル、終了時の状態同期を加える |
+| フォームなどの操作を含む非モーダルのポップアップを表示する | [Popover](popover-mvp-plan.md) | Popover API で表示し、閉じ方、フォーカス、位置を制御する |
+| コントロールの補足説明を表示する | [Tooltip](tooltip-mvp-plan.md) | hover とフォーカスで説明を表示し、`aria-describedby` を設定する |
+| 関連するパネルのうち一つを選ぶ | [Tabs](tabs-mvp-plan.md) | 選択状態、ARIA、キー操作を管理する |
+| 関連する複数の開閉項目を管理する | [Accordion](accordion-mvp-plan.md) | `<details>` の動作にグループの状態とイベントを加える。button と panel を使う構造も利用できる |
+| 独立したパネルをボタンで開閉する | [Collapsible](collapsible-mvp-plan.md) | 作者が別々に配置したボタンとパネルを関連付ける |
 
-重視すること:
+単独の開閉に標準の操作で足りるなら `<details>` と `<summary>` を使えます。FAQ などを排他的に開くには、対応ブラウザで複数の `<details>` に同じ `name` を付けます。状態の購読や追加の操作が必要になったら、Accordion または Collapsible の仕様を参照してください。[HTML Standard の details 仕様](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element)
 
-- HTML に直接書いた構造を progressive enhancement できる。
-- build step のない環境でも使える配布形態を検討する。
-- Tailwind、通常 CSS、既存の design system と自然に共存できる。
-- CMS が出力する HTML に対しても後から振る舞いを付与できる。
-- React / Vue / Svelte などの framework を前提にしない。
-- Web アプリでも使えるように、ARIA、keyboard interaction、event、programmatic API、テスト品質を犠牲にしない。
-- 見た目は利用側で定義し、ライブラリはアクセシビリティと interaction の土台を提供する。
+## ソースと配布
 
-避けること:
+| ファイル | 役割 |
+| --- | --- |
+| [`src/index.ts`](../src/index.ts) | 全コンポーネントの登録と、公開クラス・型の再エクスポート |
+| [`src/`](../src/) | 各コンポーネントの登録と実装。共有する処理は `src/internal/` に置く |
+| [`vite.config.ts`](../vite.config.ts) | ESM の一括エントリーとコンポーネント別エントリー |
+| [`vite.iife.config.ts`](../vite.iife.config.ts) | `src/index.ts` から全コンポーネントを含む IIFE を生成 |
+| [`tsconfig.build.json`](../tsconfig.build.json) | TypeScript の宣言ファイルの出力 |
+| [`package.json`](../package.json) | npm の `exports` と `sideEffects` |
+| [`examples/`](../examples/) | 作者が記述する HTML と CSS の実例 |
+| [`tests/`](../tests/) | 公開 API、属性、イベント、ブラウザ操作の回帰テスト |
 
-- 単なるコピペ用の簡易 widget に寄せすぎること。
-- Web アプリで必要になる状態同期、イベント、動的 DOM への追従を軽視すること。
-- framework adapter を前提にした API にすること。
-- Shadow DOM や内部 render によって作者の HTML/CSS 制御を奪うこと。
+CI は Node.js 22 と Playwright の Chromium、Firefox、WebKit を使います。採用する標準機能に個別の要件がある場合は、コンポーネントの仕様に記載してください。検証コマンドは [AGENTS.md](../AGENTS.md) にあります。
 
-## 基本方針
+## 新規コンポーネントの計画
 
-### プラットフォーム API の活用
-
-十分に使えるプラットフォーム機能がある場合は、それを使う。独自実装を避けることでコード量を抑え、ブラウザが持つアクセシビリティや interaction model を活かせる。
-
-例:
-
-- Dialog は native `<dialog>` と `HTMLDialogElement.showModal()` を使う。
-- Tooltip / Popover 系は Popover API や CSS Anchor Positioning を検討する。
-- Accordion は `<details>` / `<summary>` を標準とし、animation-first の用途だけ明示的な button / panel 構造を使う。
-
-足りない部分だけを薄く補う。
-
-### Light DOM
-
-Shadow DOM は使わない。
-
-理由:
-
-- 親アプリケーションから自由にスタイルを当てられるようにするため
-- Tailwind、通常の CSS selector、design token、アプリ側 CSS を `::part` なしで使えるようにするため
-
-### HTML 構造を変更しない
-
-ライブラリは、作者が書いた要素を作成、ラップ、移動、並べ替え、削除してはならない。
-
-初期化時に許可される変更:
-
-- `data-*` 属性の追加・更新
-- `aria-*` 属性の追加・更新
-- 明示的に仕様化された範囲での ID 補完。例: Dialog の `[data-dialog-title]`
-- event listener の登録
-- コンポーネント上必要な `tabindex` の更新
-- 位置計算が必要なコンポーネントでの最小限の inline style 更新
-
-禁止される変更:
-
-- wrapper 要素の追加
-- content を `body` へ移動すること
-- portal の作成
-- trigger や content 要素の自動生成
-- `innerHTML` の書き換え
-
-公開契約:
-
-> HTML 構造は利用側で定義する。ライブラリは既存要素に属性と振る舞いを付与するだけにする。
-
-### Web Components は lifecycle 境界として使う
-
-Custom Element は DOM を隠すためではなく、lifecycle と同期のために使う。
-
-Custom Element の責務:
-
-- `connectedCallback` で初期化する
-- `disconnectedCallback` で listener と observer を破棄する
-- subtree が変わったら対象要素を再解決する
-- 必要に応じて外部 trigger を再解決する
-- 状態を属性へ同期する
-
-Custom Element は DOM を render しない。
-
-作者は `<pe-dialog>` や `<pe-tabs>` のような host 要素を自分で書く。つまり host は作者が置く lifecycle 境界であり、ライブラリが追加する wrapper ではない。
-
-Custom Element はデフォルトで `inline` なので、layout へ影響させたくない host では以下を推奨する。
-
-```css
-pe-dialog,
-pe-tooltip,
-pe-popover {
-  display: contents;
-}
-```
-
-`display: contents` は古いブラウザや支援技術の組み合わせで accessibility tree 上の差異が報告されてきたため、厳密な AT サポート要件があるプロダクトでは対象環境で検証する。
-
-## Public API 方針
-
-### 属性
-
-コンポーネントの public API は `data-*` を中心にする。
-
-例:
-
-```html
-<button data-dialog-trigger="settings-dialog">Settings</button>
-<pe-dialog id="settings-dialog">
-  <dialog>...</dialog>
-</pe-dialog>
-```
-
-状態は `data-state` で公開する。
-
-```html
-<pe-dialog data-state="open">
-<button data-dialog-trigger="settings-dialog" data-state="open">
-```
-
-CSS は class 名ではなく、安定した `data-*` と native selector を基準に書けるようにする。
-
-### イベント
-
-native event は隠さない。コンポーネントごとに、必要な場合だけ custom event を追加する。
-
-例:
-
-```txt
-pe-dialog:open
-pe-dialog:close
-pe-dialog:cancel
-```
-
-custom event は原則として:
-
-- bubble する
-- composed にする
-- `detail` に関連する native element と trigger を含める
-
-### Programmatic API
-
-host element は必要最小限の method を公開してよい。
-
-例:
-
-```ts
-dialog.open(trigger?: HTMLElement): void;
-dialog.close(returnValue?: string): void;
-dialog.toggle(trigger?: HTMLElement): void;
-```
-
-method は DOM 構造を変更しない。状態遷移と属性同期だけを行う。
-
-## 配布形式
-
-ESM と IIFE の両方を出力する。
-
-### ESM
-
-bundler、modern framework、`type="module"` が許可される Web サイト向け。
-
-```html
-<script type="module" src="/dist/plain-elements.js"></script>
-```
-
-Dialog だけを使う場合:
-
-```html
-<script type="module" src="/dist/dialog.js"></script>
-```
-
-npm package として使う場合:
-
-```js
-import "plain-elements";
-import "plain-elements/dialog";
-```
-
-ESM 版も読み込まれた時点で custom element を define する。利用者は import した値を直接使わなくてもよい。
-
-### IIFE
-
-CMS、LP、タグ貼り付け型の一般 Web サイトなど、`type="module"` が使いにくい環境向け。
-
-```html
-<script src="/dist/plain-elements.iife.js"></script>
-```
-
-IIFE 版は読み込まれた時点で custom element を define する。HTML 側は通常通り書く。
-
-```html
-<button type="button" data-dialog-trigger="contact-dialog">
-  Contact
-</button>
-
-<pe-dialog>
-  <dialog id="contact-dialog" data-dialog-dismiss>
-    <h2 data-dialog-title>Contact</h2>
-    <button type="button" data-dialog-close>Close</button>
-  </dialog>
-</pe-dialog>
-```
-
-IIFE 版は CMS での導入しやすさを優先し、基本的には global API へ依存しない。必要になった場合のみ `window.PlainElements` の公開内容を検討する。
-
-## 開発環境方針
-
-初期実装では以下を採用する。
-
-- 実装言語: TypeScript
-- 開発サーバー: Vite
-- ライブラリ build: Vite library mode。ESM と IIFE を出力する
-- 型定義生成: `tsc`
-- テスト: Vitest Browser Mode
-- ブラウザ実行 provider: Playwright
-- 実利用確認: Vite で配信する plain HTML example
-- Storybook: 後回し
-
-理由:
-
-- Dialog は native `<dialog>`、`showModal()`、focus、Escape、MutationObserver を扱うため、`jsdom` ではなく実ブラウザでテストする必要がある。
-- Vite はライブラリ開発中に `index.html` や example page から実ソースを直接 import できる。
-- Vitest Browser Mode は unit test に近い書き味で、実ブラウザの DOM/API を検証できる。
-- Playwright は CI や headed debugging に使いやすい。
-- Storybook は variation 管理には有用だが、初期 Dialog の native top layer / focus 検証では plain HTML example の方が単純で実利用に近い。
-
-基本コマンド:
-
-```txt
-npm run dev
-npm run build
-npm run test
-npm run test:headed
-npm run typecheck
-```
-
-サンプルページは `examples/` に置く。最初の Dialog example は Vite dev server で `/examples/dialog.html` として確認する。
-
-## 実装順と現状
-
-1. Dialog — 実装済み
-   - native `<dialog>` を使う。
-   - 外部 trigger、Light DOM、構造不変、lifecycle、DOM 変更検知の設計を固めた。
-
-2. Tooltip — 実装済み
-   - hover / focus / Escape、safe hover area、ARIA、簡易 positioning を実装した。
-
-3. Popover — 実装済み
-   - native Popover API を使う。
-   - interactive content、light dismiss、focus、ARIA、簡易 positioning を実装した。
-
-4. Tabs — 実装済み
-   - tablist / tab / tabpanel の ARIA 関係を同期する。
-   - roving tabindex、orientation、automatic / manual activation を実装した。
-
-5. Accordion — 実装済み
-   - 標準構造は native `<details>` / `<summary>` を使う。
-   - `details[name]` の排他制御を尊重し、状態 hook、event、programmatic API を追加した。
-   - animation-first 用の managed div item に trigger / panel ARIA、hidden-until-found、size CSS variables、animation lifecycle を追加した。
-
-6. Collapsible — 実装済み
-   - custom trigger と panel の ARIA 関係、open / disabled state を同期する。
-   - `hidden="until-found"`、beforematch、size CSS variables、programmatic API を実装した。
-
-## 共通実装候補
-
-Dialog MVP 後、重複が見えたら以下を `src/core` に切り出す。
-
-```txt
-src/
-  core/
-    dom.ts
-    events.ts
-    ids.ts
-    warnings.ts
-  components/
-    dialog.ts
-    tabs.ts
-    accordion.ts
-    tooltip.ts
-  index.ts
-```
-
-ただし、最初から過度に抽象化しない。1 つ目の Dialog は 1 ファイルで読みやすく実装し、2 つ目以降で本当に共通化できるものだけ切り出す。
-
-## 横断 Acceptance Criteria
-
-- Shadow DOM を使わない。
-- 初期化で作者の HTML 構造を変更しない。
-- public styling API は `data-*` を中心にする。
-- native semantics がある場合は尊重し、不要な `role` を追加しない。
-- listener と observer は `disconnectedCallback` で cleanup する。
-- 動的に追加された関連要素を扱える。
-- DOM 構造が属性以外で変化しないことをテストする。
-
-## Open Decisions
-
-- 生成 ID を default で有効にするか、明示 ID を強く要求するか。
-- development warning を production build から取り除く仕組み。
-- 将来 `commandfor` / Invoker Commands と共存・移行するか。
-- portal を将来 opt-in として提供するか。
+[Menu Button 実装計画](menu-button-plan.md) は、単層のアクションメニューを追加する場合の要件です。実装の着手範囲は個別の依頼で決めます。

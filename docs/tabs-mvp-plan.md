@@ -1,16 +1,8 @@
-# Tabs MVP 要件・設計・残タスク
+# Tabs の仕様
 
 ## 位置づけ
 
-Tabs は、関連する複数の content panel から 1 つを選択表示する UI primitive である。native HTML だけでは tab pattern の ARIA 関係と keyboard interaction を満たせないため、`<pe-tabs>` が Light DOM 上の既存要素を enhance する。
-
-ライブラリ全体の方針は [Plain Elements ライブラリ計画](./plain-elements-plan.md) を参照する。
-
-参考実装:
-
-- Base UI Tabs v1.6.0: https://github.com/mui/base-ui/tree/v1.6.0/packages/react/src/tabs
-
-Base UI から activation mode、focus loop、disabled / missing fallback、activation direction、indicator geometry を取り入れる。React の controlled props、conditional rendering、hydration 処理は採用しない。
+Tabs は、関連する複数のパネルから一つを選んで表示します。`<pe-tabs>` が作者のボタンとパネルにタブ固有の選択状態、ARIA、キーボード操作を加えます。[実装](../src/tabs.ts)・[ブラウザテスト](../tests/tabs.browser.test.ts)・[例](../examples/tabs.html)
 
 ## 推奨マークアップ
 
@@ -28,6 +20,8 @@ Base UI から activation mode、focus loop、disabled / missing fallback、acti
 ```
 
 trigger と panel は、`data-tabs-trigger` / `data-tabs-content` の同じ non-empty value で対応付ける。作者の要素を移動、生成、削除しない。
+
+この例では初期化前にも両方のパネルを読めます。初期化すると選択したパネルを表示し、その他のパネルを非表示にします。
 
 ## Parts
 
@@ -104,7 +98,7 @@ disabled 判定:
 - native `<button disabled>`
 - `aria-disabled="true"`
 
-disabled tab は初期選択、roving focus、Home / End、programmatic selection から除外する。active tab が disabled になった場合は最初の enabled tab へ fallback する。
+初期選択、キーボード移動、`select()` は有効なタブを対象にします。選択中のタブが無効になった場合は最初の有効なタブを選びます。
 
 ## Orientation と activation
 
@@ -169,13 +163,9 @@ event は bubble / composed で、detail は以下を持つ。
 - listener、MutationObserver、ResizeObserver は disconnect 時に破棄する
 - role、ARIA、ID、tabindex、hidden、inert、style、state 属性は authored value へ戻す
 
-## MVP で未対応
+## 対応範囲
 
-- external trigger / panel
-- panel の mount / unmount
-- transition lifecycle 用 starting / ending state
-- indicator の portal
-- RTL 専用の logical arrow reversal
+トリガー、パネル、indicator は同じ host 内に置きます。選択を切り替えてもパネルは DOM に残ります。水平の矢印キーでは DOM 順を基準に Left で前、Right で次のタブに移動します。
 
 ## Test coverage
 

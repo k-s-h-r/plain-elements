@@ -1,29 +1,12 @@
-# Collapsible MVP 要件・設計・残タスク
+# Collapsible の仕様
 
 ## 位置づけ
 
-Collapsible は、1 つの独立した content region を任意の trigger で開閉する disclosure primitive である。Accordion と異なり、作者が `<details>` / `<summary>` の content model に制約されたくない場合に使う。
-
-ライブラリ全体の方針は [Plain Elements ライブラリ計画](./plain-elements-plan.md) を参照する。
-
-参考実装:
-
-- Base UI Collapsible v1.6.0: https://github.com/mui/base-ui/tree/v1.6.0/packages/react/src/collapsible
-
-Base UI から open / disabled state、trigger-panel ARIA、`hidden="until-found"`、beforematch、panel size CSS variables、change reasons を取り入れる。React の render、controlled hook、conditional mount、animation orchestration は採用しない。
+Collapsible は、同じ host 内に作者が配置したボタンとパネルを関連付け、独立したパネルを開閉します。[実装](../src/collapsible.ts)・[ブラウザテスト](../tests/collapsible.browser.test.ts)・[例](../examples/collapsible.html)
 
 ## Accordion との使い分け
 
-Accordion は native `<details>` / `<summary>` が要件を満たす related disclosure group に使う。
-
-Collapsible は以下の場合に使う。
-
-- 1 つの独立した disclosure
-- trigger と panel を同じ `<details>` 内に置けない layout
-- panel を `<section>` など内容に合う element にしたい
-- button と panel の関係を programmatic に管理したい
-
-native HTML で要件を満たせる場合は Accordion を優先する。
+単独の開閉に標準の操作で足りる場合は `<details>` と `<summary>` を使えます。トリガーとパネルを別々に配置する場合や、ボタンとパネルの関係を API で扱う場合は Collapsible を使います。関連する複数の項目をグループとして制御する場合は [Accordion](accordion-mvp-plan.md) を選びます。
 
 ## 推奨マークアップ
 
@@ -40,6 +23,8 @@ native HTML で要件を満たせる場合は Accordion を優先する。
 ```
 
 `<button>` は native interactive element として keyboard、focus、accessible name を持つ。panel は通常の flow content であり、内容に合う `<div>` / `<section>` などを作者が選ぶ。
+
+この例では、ライブラリを読み込む前もパネルの内容を読めます。初期化すると `data-collapsible-open` の有無に合わせて表示を切り替えます。
 
 ## Parts
 
@@ -97,19 +82,13 @@ user click を無視し、`data-disabled` と `aria-disabled` を同期する。
 
 または panel に `data-collapsible-hidden-until-found` を付ける。
 
-closed panel を `hidden="until-found"` にし、`beforematch` で開く。未対応ブラウザでは通常の hidden content として degrade し、trigger からの開閉は維持する。この機能は Baseline 2025 の必須機能ではなく optional progressive enhancement とする。
+閉じたパネルに `hidden="until-found"` を設定し、対応ブラウザで検索に一致して `beforematch` が発火するとパネルを開きます。トリガーによる開閉はこの機能に依存しません。
 
 ## Programmatic API
 
-```ts
-collapsible.open: boolean;
-collapsible.disabled: boolean;
-collapsible.show(trigger?): void;
-collapsible.hide(trigger?): void;
-collapsible.toggle(trigger?): void;
-```
+`isOpen` で状態を読み取ります。`open(trigger?: HTMLElement)`、`close(trigger?: HTMLElement)`、`toggle(trigger?: HTMLElement)` で開閉できます。`disabled` は `data-collapsible-disabled` を反映します。
 
-`open` は `data-collapsible-open` を反映する。attribute を外部から変更した場合も state を同期する。
+開閉に応じて `data-collapsible-open` を更新します。この属性を外部から変更した場合も状態を同期します。
 
 ## Events
 
@@ -161,12 +140,9 @@ open panel の expanded size を測定し、inline CSS variables として公開
 - trigger / panel の ID、ARIA、hidden、style、state 属性を authored value へ戻す
 - host の open state は public state として維持する
 
-## MVP で未対応
+## 対象とする構造
 
-- host 外の external trigger
-- 複数 panel
-- panel の mount / unmount
-- cancelable before-change event
+一つの host に一つのパネルを置きます。パネルは作者の HTML に残り、ライブラリが表示を切り替えます。開閉は `pe-collapsible:open` と `pe-collapsible:close` で購読します。
 
 ## Test coverage
 

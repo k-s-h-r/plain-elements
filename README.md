@@ -71,7 +71,7 @@ Enhance your existing markup — for example, a collapsible region:
 </pe-collapsible>
 ```
 
-Hosts use `display: contents` so they do not affect layout. Style the native elements and your own controls directly:
+Set `display: contents` on hosts when you want their children to participate directly in the surrounding layout. Style the native elements and your own controls directly:
 
 ```css
 pe-dialog,
@@ -91,16 +91,18 @@ See the [Quick start guide](https://plain-elements.com/getting-started/) for the
 ```bash
 npm ci                 # install pinned dependencies
 npm run dev            # start the demo dev server
-npm test               # run browser tests (Vitest + Playwright Chromium)
+npm test               # run browser tests in Chromium, Firefox, and WebKit
 npm run typecheck      # TypeScript strict type checking
 npm run build          # build ESM, IIFE, and type definitions
 ```
 
-Playwright's Chromium is required for the tests. Install it once with:
+Install the Playwright browsers before running the tests:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
+
+See the [design and component specifications](docs/plain-elements-plan.md) for implementation decisions and [AGENTS.md](AGENTS.md) for contributor commands and checks.
 
 ## License
 

@@ -1,16 +1,10 @@
-# Accordion MVP 要件・設計・残タスク
+# Accordion の仕様
 
 ## 位置づけ
 
-Accordion は、関連する複数の disclosure item をまとめる primitive である。Plain Elements は native `<details>` / `<summary>` を標準構造とし、アニメーション制御が必須の場合に managed `<div>` 構造も提供する。
+Accordion は、関連する複数の開閉項目の状態やイベントをまとめて扱います。推奨する構造は `<details>` と `<summary>` です。対象ブラウザすべてで開閉アニメーションが必要な場合は、ボタンとパネルを使う managed 構造を選べます。[実装](../src/accordion.ts)・[ブラウザテスト](../tests/accordion.browser.test.ts)・[例](../examples/accordion.html)
 
-ライブラリ全体の方針は [Plain Elements ライブラリ計画](./plain-elements-plan.md) を参照する。
-
-参考実装:
-
-- Base UI Accordion v1.6.0: https://github.com/mui/base-ui/tree/v1.6.0/packages/react/src/accordion
-
-Base UI の value array、root / item disabled、item index、change event、panel size CSS variables、animation lifecycle を対応対象とする。React の mount 制御と非推奨の accordion roving focus は採用しない。
+グループの状態やイベントが不要で、標準動作で足りる場合は `<details>` をそのまま使えます。独立したパネルを別の位置にあるボタンで開閉する場合は [Collapsible](collapsible-mvp-plan.md) を参照してください。
 
 ## 2 つの HTML 構造
 
@@ -25,9 +19,11 @@ Base UI の value array、root / item disabled、item index、change event、pan
 </details>
 ```
 
-この構造だけで pointer / keyboard activation、focus、open state、accessibility semantics、対応ブラウザでの find-in-page 展開を持つ。`data-accordion-trigger` と `data-accordion-panel` は不要であり、Plain Elements は generic trigger / panel 用の ARIA を追加しない。
+ブラウザがポインターとキーボードでの開閉、フォーカス、開閉状態とその意味を扱います。対応ブラウザではページ内検索で一致した内容も展開します。標準構造のトリガーとパネルは `<summary>` と `<details>` の関係で決まります。
 
 Native 構造の開閉アニメーションには CSS の `::details-content` を使う。`<details>` から `open` が外れると内容全体が native に非表示となるため、inner panel の高さ変数による close animation は提供しない。
+
+標準構造は JavaScript の読み込み前も開閉できます。managed 構造では初期化後にボタンがパネルを制御します。
 
 ### Managed 構造（animation-first）
 
@@ -113,10 +109,10 @@ marker のない item は管理しない。nested `<pe-accordion>` の item と�
 
 Native 構造は排他制御を `details[name]` に委ねる。
 
-- 同じ `name`: 1 つを開くとブラウザが同じ group の他 item を閉じる
-- `name` なし: 複数 item を同時に開ける
+- 同じ `name` を付けると、一つを開いたときにブラウザが同じグループの他の項目を閉じます。別々に制御するグループには、文書内で異なる `name` を指定します。
+- `name` を省略すると、複数の項目を同時に開けます。
 
-Managed 構造は default で multiple-open とし、host の `data-accordion-single` で single-open にする。初期 HTML に複数の `data-accordion-open` がある場合は最初の item を残す。user、programmatic、attribute、beforematch のいずれで開いた場合も single-open を維持する。
+Managed 構造は既定で複数の項目を開けます。一つずつ開く場合は host に `data-accordion-single` を指定します。初期 HTML で複数の項目に `data-accordion-open` があれば最初の項目を開きます。その後は、ユーザー操作、メソッド呼び出し、属性変更、`beforematch` の各経路で排他制御します。
 
 ## State と styling hooks
 
@@ -231,17 +227,13 @@ Native item の `panel` は `null`。native `toggle` event も隠さない。
 
 - item と Managed parts の追加、削除、関連属性変更を監視する
 - Native item の direct summary と Managed item の明示 parts を再解決する
-- listener、ResizeObserver、MutationObserver、pending animation を disconnect 時に破棄する
+- listener、MutationObserver、保留中のアニメーション処理を切断時に破棄する
 - managed `data-state`、`data-disabled`、`data-index`、ARIA、panel ID / hidden / style を authored value へ戻す
 - Native `open` / `name` と Managed `data-accordion-open` は public state として維持する
 
-## MVP で未対応
+## 対応範囲
 
-- Native inner panel の size CSS variables と JavaScript animation orchestration
-- Native 構造の JavaScript による `multiple` option
-- Managed 構造の複数 group
-- arrow key roving focus。APG 更新と Base UI v1.6.0 に合わせて採用しない
-- cancelable before-change event
+標準構造の排他制御は `details[name]` に従います。managed 構造は host を一つのグループとして扱います。キーボードでは各 `<summary>` またはボタンを標準の Tab 順で移動し、Enter または Space で開閉します。
 
 ## Test coverage
 
