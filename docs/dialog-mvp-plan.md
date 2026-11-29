@@ -15,7 +15,7 @@
 </pe-dialog>
 ```
 
-- host に管理対象の `<dialog>` を一つ置きます。複数見つかった場合は最初の要素を使い、警告します。`aria-controls` のために必要なら `<dialog>` の ID を補います。
+- host に管理対象の `<dialog>` を一つ置きます。`<dialog>` を管理するのは、最も近い祖先の `<pe-dialog>` です。同じ host に候補が複数ある場合は、最初の要素を使い、警告します。`aria-controls` のために必要なら `<dialog>` の ID を補います。
 - トリガーの値には `<pe-dialog>` の ID を指定します。内部トリガーには空値または文字列 `"true"` を使えます。トリガーは複数置けます。
 - `[data-dialog-close]` は同じ host 内に置きます。コントロールに文字列の `value` があれば `dialog.returnValue` に反映します。標準のフォームで閉じる場合は、フォームに `method="dialog"` を指定し、送信ボタンに `data-dialog-close` を付けずに使います。
 - 明示された `aria-label` または `aria-labelledby` を尊重します。どちらもなければ `[data-dialog-title]` を `aria-labelledby` で参照します。`[data-dialog-description]` も、作者が `aria-describedby` を指定していない場合に関連付けます。
