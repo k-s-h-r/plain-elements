@@ -13,6 +13,7 @@
     "headless",
     "light-dom",
     "dialog",
+    "menu-button",
     "popover",
     "tooltip",
     "tabs",
@@ -36,6 +37,7 @@
     "./dist/accordion.js",
     "./dist/collapsible.js",
     "./dist/dialog.js",
+    "./dist/menu.js",
     "./dist/popover.js",
     "./dist/tabs.js",
     "./dist/tooltip.js"
@@ -73,6 +75,10 @@
     "./dialog": {
       "types": "./dist/dialog.d.ts",
       "import": "./dist/dialog.js"
+    },
+    "./menu": {
+      "types": "./dist/menu.d.ts",
+      "import": "./dist/menu.js"
     },
     "./popover": {
       "types": "./dist/popover.d.ts",

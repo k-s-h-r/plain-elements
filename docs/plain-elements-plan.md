@@ -27,6 +27,7 @@ Plain Elements は、作者が書いた HTML にアクセシブルな振る舞�
 | --- | --- | --- |
 | モーダルで確認や入力を行う | [Dialog](dialog-mvp-plan.md) | `<dialog>` のモーダル表示に、トリガー、ラベル、終了時の状態同期を加える |
 | フォームなどの操作を含む非モーダルのポップアップを表示する | [Popover](popover-mvp-plan.md) | Popover API で表示し、閉じ方、フォーカス、位置を制御する |
+| ボタンから操作の一覧を開く | [Menu Button](menu-button-plan.md) | 標準のポップアップにメニューのキー操作とフォーカス管理を加える |
 | コントロールの補足説明を表示する | [Tooltip](tooltip-mvp-plan.md) | hover とフォーカスで説明を表示し、`aria-describedby` を設定する |
 | 関連するパネルのうち一つを選ぶ | [Tabs](tabs-mvp-plan.md) | 選択状態、ARIA、キー操作を管理する |
 | 関連する複数の開閉項目を管理する | [Accordion](accordion-mvp-plan.md) | `<details>` の動作にグループの状態とイベントを加える。button と panel を使う構造も利用できる |
@@ -48,7 +49,3 @@ Plain Elements は、作者が書いた HTML にアクセシブルな振る舞�
 | [`tests/`](../tests/) | 公開 API、属性、イベント、ブラウザ操作の回帰テスト |
 
 CI は Node.js 22 と Playwright の Chromium、Firefox、WebKit を使います。採用する標準機能に個別の要件がある場合は、コンポーネントの仕様に記載してください。検証コマンドは [AGENTS.md](../AGENTS.md) にあります。
-
-## 新規コンポーネントの計画
-
-[Menu Button 実装計画](menu-button-plan.md) は、単層のアクションメニューを追加する場合の要件です。実装の着手範囲は個別の依頼で決めます。

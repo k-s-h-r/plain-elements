@@ -1,6 +1,7 @@
 import "./accordion";
 import "./collapsible";
 import "./dialog";
+import "./menu";
 import "./popover";
 import "./tabs";
 import "./tooltip";
@@ -21,6 +22,7 @@ export {
   type DialogEventDetail,
   type DialogEventReason
 } from "./dialog";
+export { MenuElement } from "./menu";
 export {
   PopoverElement,
   type PopoverEventDetail,

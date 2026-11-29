@@ -6,7 +6,7 @@
 
 - Plain Elements は、スタイルを持たないアクセシブルな UI primitive を提供する TypeScript 製 Web Components ライブラリです。
 - 実装は framework 非依存で、Light DOM と progressive enhancement を採用します。
-- 現在の主要コンポーネントは Dialog、Popover、Tooltip、Tabs、Accordion、Collapsible です。
+- 現在の主要コンポーネントは Dialog、Popover、Menu Button、Tooltip、Tabs、Accordion、Collapsible です。
 - ライブラリ本体は `src/`、ブラウザテストは `tests/`、使用例は `examples/` にあります。
 - ドキュメントサイトは別リポジトリ(`k-s-h-r/plain-elements-docs`)で管理されています。
 
@@ -14,7 +14,7 @@
 
 1. [設計方針](docs/plain-elements-plan.md)で、ブラウザとライブラリが担う動作、Light DOM の制約、対象コンポーネントの仕様を確認してください。
 2. 既存コンポーネントを変更するときは、対象の仕様、`src/` の実装、`tests/` のブラウザテスト、`examples/` の順に照合してください。仕様とコードに差があれば、テストや公開デモで現行の公開動作を確かめ、依頼で指定された変更と区別してください。
-3. Menu Button の実装を依頼されたときは、[Menu Button 実装計画](docs/menu-button-plan.md)の受け入れ条件を使ってください。
+3. Menu Button の変更には、[Menu Button 仕様](docs/menu-button-plan.md)の受け入れ条件を使ってください。
 
 ## Commands
 

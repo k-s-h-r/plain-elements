@@ -7,6 +7,7 @@
 | 対象 | 状態を読む API | 操作 |
 | --- | --- | --- |
 | Dialog、Popover、Tooltip、Collapsible | 読み取り専用の `isOpen` | `open()`、`close()`、`toggle()` |
+| Menu Button | ポップアップの `:popover-open` | `popovertarget` またはポップアップの `showPopover()`、`hidePopover()`、`togglePopover()` |
 | Accordion | 開いている項目を表す `value: string[]` | 項目を渡す `open(target)`、`close(target)`、`toggle(target)`。配列全体は `value` に代入できる |
 | Tabs | 選択中のタブを表す `value: string \| null` | `select(value, options?)` または `value` への代入 |
 
