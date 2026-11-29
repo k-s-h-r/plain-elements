@@ -917,9 +917,40 @@ test("does not change authored DOM structure during initialization", async () =>
   ]);
 });
 
-test("restores focus to a nested dialog trigger without closing the parent", async () => {
-  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+test("warns only when a host owns multiple dialogs and uses the first", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
+  document.body.innerHTML = `
+    <pe-dialog>
+      <button type="button" data-dialog-trigger>Open</button>
+      <div>
+        <dialog id="first-dialog" aria-label="First">
+          <pe-dialog><dialog aria-label="Child"></dialog></pe-dialog>
+        </dialog>
+      </div>
+    </pe-dialog>
+  `;
+
+  await nextMicrotask();
+
+  const duplicateWarning =
+    "[pe-dialog] Multiple <dialog> targets found inside <pe-dialog>; using the first one.";
+  expect(warn).not.toHaveBeenCalledWith(duplicateWarning);
+
+  const trigger = document.querySelector<HTMLButtonElement>("[data-dialog-trigger]");
+  const firstDialog = document.querySelector<HTMLDialogElement>("#first-dialog");
+  const secondDialog = document.createElement("dialog");
+  secondDialog.setAttribute("aria-label", "Second");
+  firstDialog?.after(secondDialog);
+  await nextMicrotask();
+
+  trigger?.click();
+  expect(firstDialog?.open).toBe(true);
+  expect(secondDialog.open).toBe(false);
+  expect(warn).toHaveBeenCalledWith(duplicateWarning);
+});
+
+test("restores focus to a nested dialog trigger without closing the parent", async () => {
   document.body.innerHTML = `
     <button type="button" data-dialog-trigger="parent-dialog">Parent</button>
     <pe-dialog id="parent-dialog">
@@ -982,9 +1013,45 @@ test("restores focus to a nested dialog trigger without closing the parent", asy
   expect(document.activeElement).toBe(childTrigger);
 });
 
-test("exposes nested dialog geometry and state attributes", async () => {
+test("leaves the child dialog independent when its host appears before the parent's target", async () => {
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
+  document.body.innerHTML = `
+    <pe-dialog id="parent-host">
+      <button id="parent-trigger" type="button" data-dialog-trigger>Open parent</button>
+      <pe-dialog id="child-host">
+        <button id="child-trigger" type="button" data-dialog-trigger>Open child</button>
+        <dialog id="child-target" aria-label="Child"></dialog>
+      </pe-dialog>
+      <div><dialog id="parent-target" aria-label="Parent"></dialog></div>
+    </pe-dialog>
+  `;
+
+  await nextMicrotask();
+
+  const parentTrigger = document.querySelector<HTMLButtonElement>("#parent-trigger");
+  const childTrigger = document.querySelector<HTMLButtonElement>("#child-trigger");
+  const parentDialog = document.querySelector<HTMLDialogElement>("#parent-target");
+  const childDialog = document.querySelector<HTMLDialogElement>("#child-target");
+  const parentHost = document.querySelector("#parent-host");
+
+  expect(parentTrigger?.getAttribute("aria-controls")).toBe("parent-target");
+  expect(childTrigger?.getAttribute("aria-controls")).toBe("child-target");
+
+  parentDialog?.remove();
+  await nextMicrotask();
+
+  expect(parentTrigger?.hasAttribute("aria-controls")).toBe(false);
+  parentTrigger?.click();
+  expect(childDialog?.open).toBe(false);
+
+  childTrigger?.click();
+  expect(childDialog?.open).toBe(true);
+  expect(parentHost?.getAttribute("data-state")).toBe("closed");
+  expect(childDialog?.hasAttribute("data-nested-dialog-open")).toBe(false);
+});
+
+test("exposes nested dialog geometry and state attributes", async () => {
   document.body.innerHTML = `
     <button type="button" data-dialog-trigger="parent-dialog">Parent</button>
     <pe-dialog id="parent-dialog">
