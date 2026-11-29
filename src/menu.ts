@@ -54,7 +54,8 @@ function findParts(host: HTMLElement): MenuParts | null {
     if (!(trigger instanceof HTMLButtonElement) ||
         trigger.type !== "button" ||
         !trigger.id ||
-        trigger.popoverTargetAction !== "toggle") {
+        trigger.popoverTargetAction === "show" ||
+        trigger.popoverTargetAction === "hide") {
       continue;
     }
 

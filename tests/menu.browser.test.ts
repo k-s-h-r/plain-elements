@@ -226,6 +226,7 @@ test("returns focus to the trigger on Escape after pointer opening", async () =>
 
 test("lets a real outside click dismiss the menu and focus the clicked control", async () => {
   const menu = setup();
+  menu.outside.style.cssText = "position: fixed; bottom: 8px; right: 8px; width: 80px";
   menu.trigger.focus();
   await userEvent.keyboard("{ArrowDown}");
   await expectMenuState(menu, true);
