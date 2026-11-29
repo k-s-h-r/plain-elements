@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menu Button Example</title>
+    <link rel="stylesheet" href="/examples/styles.css" />
+    <script type="module" src="/src/menu.ts"></script>
+    <style>
+      #draft-menu:popover-open {
+        display: grid;
+        gap: 0.25rem;
+        padding: 0.5rem;
+        border: 1px solid #b8bec7;
+      }
+      #draft-menu > * {
+        padding: 0.5rem;
+        text-align: start;
+        font: inherit;
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <p class="page-nav"><a href="/">Back to examples</a></p>
+        <h1>Menu Button</h1>
+      </header>
+      <pe-menu>
+        <button type="button" id="draft-actions" popovertarget="draft-menu">Draft actions</button>
+        <div id="draft-menu" popover="auto">
+          <a href="#draft-title" data-menu-item>Edit title</a>
+          <button type="reset" form="draft" data-menu-item>Reset draft</button>
+        </div>
+      </pe-menu>
+      <form id="draft" class="component-example">
+        <label for="draft-title">Draft title</label>
+        <input id="draft-title" value="Project update" />
+      </form>
+    </main>
+  </body>
+</html>

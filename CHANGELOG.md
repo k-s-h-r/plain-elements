@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- Menu Button (`<pe-menu>`, `plain-elements/menu`) adds arrow-key navigation and focus management to a native action menu.
+
+### Fixed
+
+- Nested Dialog hosts resolve their own `<dialog>` and report duplicate targets within that host ([#1](https://github.com/k-s-h-r/plain-elements/issues/1)).
+- The Tailwind Dialog example shows keyboard focus on the workspace input and visibility selector ([#2](https://github.com/k-s-h-r/plain-elements/issues/2)).
+
 ## [0.1.1] - 2026-07-11
 
 ### Fixed

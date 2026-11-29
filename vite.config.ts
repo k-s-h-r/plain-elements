@@ -9,6 +9,7 @@ export default defineConfig({
         collapsible: resolve(import.meta.dirname, "src/collapsible.ts"),
         "plain-elements": resolve(import.meta.dirname, "src/index.ts"),
         dialog: resolve(import.meta.dirname, "src/dialog.ts"),
+        menu: resolve(import.meta.dirname, "src/menu.ts"),
         popover: resolve(import.meta.dirname, "src/popover.ts"),
         tabs: resolve(import.meta.dirname, "src/tabs.ts"),
         tooltip: resolve(import.meta.dirname, "src/tooltip.ts")

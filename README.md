@@ -17,6 +17,7 @@ Documentation: <https://plain-elements.com/>
 |-----------|---------|-------------|
 | Dialog | `<pe-dialog>` | Modal behavior over a native `<dialog>` (dismiss, forms, events). |
 | Popover | `<pe-popover>` | Interactive non-modal popup using the native Popover API. |
+| [Menu Button](docs/menu-button-plan.md) | `<pe-menu>` | Single-level action menu with arrow-key navigation for links and buttons. |
 | Tooltip | `<pe-tooltip>` | Hover/focus tooltip with sides, alignment, and delays. |
 | Tabs | `<pe-tabs>` | Tab list with keyboard navigation and activation modes. |
 | Accordion | `<pe-accordion>` | Native disclosure behavior with optional managed animation. |
@@ -56,6 +57,7 @@ Or register only the components you need via subpath imports:
 ```ts
 import "plain-elements/dialog";
 import "plain-elements/popover";
+import "plain-elements/menu";
 import "plain-elements/tooltip";
 import "plain-elements/tabs";
 import "plain-elements/accordion";
@@ -76,6 +78,7 @@ Set `display: contents` on hosts when you want their children to participate dir
 ```css
 pe-dialog,
 pe-popover,
+pe-menu,
 pe-tabs,
 pe-accordion,
 pe-collapsible,

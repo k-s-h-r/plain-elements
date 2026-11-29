@@ -76,7 +76,8 @@ function isTriggerManagedByAnyDialog(trigger: HTMLElement): boolean {
   }
 
   if (value === "") {
-    return Boolean(trigger.closest("pe-dialog")?.querySelector("dialog"));
+    const host = trigger.closest("pe-dialog");
+    return host !== null && getDialogSurface(host) !== null;
   }
 
   return Boolean(findEnhancedDialogHostById(value));
@@ -138,8 +139,14 @@ function isTopmostOpenDialog(dialog: HTMLDialogElement): boolean {
   return openDialogStack.at(-1) === dialog;
 }
 
+function getOwnedDialogs(host: HTMLElement): HTMLDialogElement[] {
+  return Array.from(host.querySelectorAll("dialog")).filter((dialog) =>
+    isOwnedByHost(dialog, host)
+  );
+}
+
 function getDialogSurface(host: HTMLElement): HTMLDialogElement | null {
-  return host.querySelector("dialog");
+  return getOwnedDialogs(host)[0] ?? null;
 }
 
 function isStructurallyNested(host: HTMLElement): boolean {
@@ -332,7 +339,7 @@ export class DialogElement extends HTMLElement {
   }
 
   #resolveDialog(): void {
-    const dialogs = Array.from(this.querySelectorAll<HTMLDialogElement>("dialog"));
+    const dialogs = getOwnedDialogs(this);
 
     if (dialogs.length === 0) {
       this.#dialog = null;

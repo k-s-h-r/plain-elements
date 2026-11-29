@@ -10,6 +10,7 @@ const REGISTERED_ELEMENTS = [
   "pe-accordion",
   "pe-collapsible",
   "pe-dialog",
+  "pe-menu",
   "pe-popover",
   "pe-tabs",
   "pe-tooltip"
@@ -25,6 +26,7 @@ test("exports the public element classes from the package entry", () => {
   expect(api.AccordionElement).toBe(customElements.get("pe-accordion"));
   expect(api.CollapsibleElement).toBe(customElements.get("pe-collapsible"));
   expect(api.DialogElement).toBe(customElements.get("pe-dialog"));
+  expect(api.MenuElement).toBe(customElements.get("pe-menu"));
   expect(api.PopoverElement).toBe(customElements.get("pe-popover"));
   expect(api.TabsElement).toBe(customElements.get("pe-tabs"));
   expect(api.TooltipElement).toBe(customElements.get("pe-tooltip"));

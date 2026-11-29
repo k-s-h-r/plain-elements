@@ -1,6 +1,6 @@
-# Menu Button 実装計画
+# Menu Button
 
-Menu Button は、「その他の操作」などのボタンから単層のアクションメニューを開くコンポーネントです。ここでは `<pe-menu>` と `plain-elements/menu` を公開名として提案します。Menu Button の実装を依頼されたときに、この計画を使います。公開済みのコンポーネントは [実装済みの仕様一覧](plain-elements-plan.md#実装済みのコンポーネント) にあります。
+Menu Button は、「その他の操作」などのボタンから単層のアクションメニューを開くコンポーネントです。`import "plain-elements/menu"` で `<pe-menu>` を登録できます。同じモジュールから `MenuElement` クラスをインポートできます。[実装](../src/menu.ts)・[ブラウザテスト](../tests/menu.browser.test.ts)・[例](../examples/menu.html)
 
 ## ブラウザが開閉し、ライブラリがメニュー操作を加える
 
@@ -31,7 +31,7 @@ Menu Button は、「その他の操作」などのボタンから単層のア�
 
 ## キーボードとフォーカス
 
-| 操作 | 初回実装で確認する振る舞い |
+| 操作 | 振る舞い |
 | --- | --- |
 | トリガーでクリック、Enter、Space | 標準のボタン操作で開閉する。開いたら先頭項目へフォーカスを移す |
 | 閉じたトリガーで ArrowDown または ArrowUp | 開き、ArrowDown は先頭項目、ArrowUp は末尾項目へフォーカスを移す |
@@ -51,15 +51,15 @@ Menu Button は、「その他の操作」などのボタンから単層のア�
 
 - トリガーに `aria-haspopup="menu"`、`aria-expanded`、`aria-controls` を設定します。ポップアップは `role="menu"` とし、明示的な名前がなければ `aria-labelledby` でトリガーを参照します。項目に `role="menuitem"` と `tabindex="-1"` を設定し、項目へのフォーカスはライブラリが移します。
 - 開閉は `:popover-open` から読み取ります。host、トリガー、ポップアップの `data-state` とトリガーの `aria-expanded` は標準の `toggle` に合わせて更新します。外部コードからの開閉とイベント購読には標準の Popover API を使います。
-- 開いたポップアップはトリガーの下の開始側に配置し、下に収まらないときは上を試します。最終位置はビューポート内に収めます。位置計算には [共有の計算処理](../src/internal/floating-position.ts) を確認し、必要な範囲を再利用します。見た目の CSS は作者が指定します。
+- 開いたポップアップはトリガーの下の開始側に配置し、下に収まらないときは上を試します。最終位置はビューポート内に収めます。位置の計算には [Popover と Tooltip の共有処理](../src/internal/floating-position.ts) を使います。見た目の CSS は作者が指定します。
 - 動的に追加された項目に対応します。初期化前から開いている場合は実際の状態から同期し、既存のフォーカスを尊重します。
 - トリガーや `popovertarget` の参照先が変わった場合、構造が一時的に不正になった場合、host が切断された場合は、以前の管理対象が開いていれば閉じます。その対象のリスナーを外し、管理した属性とインラインスタイルを復元します。host が接続中なら構造の監視を続け、必要な要素が揃った時点で再初期化します。host が切断されたときに監視を止めます。
 - サブメニュー、コンテキストメニュー、チェック付き項目、無効項目、文字入力による項目検索、配置オプションは個別の追加機能として扱います。
 
-## 実装と受け入れ条件
+## 受け入れ条件
 
-1. `src/menu.ts` にコンポーネントを実装し、`examples/menu.html` と `index.html` のデモ一覧を更新します。作者の HTML を保持し、上記の開閉とフォーカスを実際のブラウザで確認します。
-2. `tests/menu.browser.test.ts` で、JavaScript による初期化前後の開閉、キー操作、操作後のフォーカス、標準イベント、動的な項目、切断と再接続、管理属性の復元を検証します。外側クリックと Tab 順は実際のブラウザ操作で確認します。テスト用のボタンを host の前後に置き、Tab は後ろのボタンへ、Shift+Tab はトリガーへ移ることを確認します。開いたままトリガーや参照先を入れ替えた場合も、以前のポップアップが閉じて管理属性が復元されることを検証します。
-3. `src/index.ts` に一括登録と公開する型、`vite.config.ts` に ESM エントリー、`package.json` に `exports` と `sideEffects` を追加します。パッケージから `import "plain-elements/menu"` した場合と、一括 ESM または IIFE を読み込んだ場合に `pe-menu` が登録されることを確認します。[配布の構成](plain-elements-plan.md#ソースと配布)
-4. `npm test`、`npm run typecheck`、`npm run build`、`npm run verify-exports` を実行します。既存の Popover を含む回帰テストと、Chromium、Firefox、WebKit の結果を確認します。環境上の理由で実行できなかった場合は、ブラウザ名と理由を報告します。
-5. 公開 API が決まったら README、仕様一覧、ドキュメントサイトのコンポーネント一覧、使用例を同期します。サイト側を同じ環境で編集できない場合は、更新箇所と確定した API を引き継ぎに記載します。
+1. [使用例](../examples/menu.html)を JavaScript 読み込み前と初期化後に操作し、どちらでもメニューを開閉してリンクやフォームを利用できることを確認します。
+2. [ブラウザテスト](../tests/menu.browser.test.ts)で、キー操作、外側クリック、標準イベント、項目の追加と削除、切断と再接続、属性とスタイルの復元を検証します。Tab の移動先はメニューの後のボタン、Shift+Tab の移動先はトリガーです。開いた状態でトリガーや参照先を入れ替えたときは、以前のポップアップが閉じ、管理を終えた要素の属性が元に戻ります。
+3. `plain-elements/menu` と一括 ESM は `MenuElement` を公開します。どちらかのモジュール、または一括 IIFE を読み込むと `pe-menu` が登録されます。
+4. `npm test`、`npm run typecheck`、`npm run build`、`npm run verify-exports` を実行します。既存の Popover を含むテストを Chromium、Firefox、WebKit で確認します。
+5. 公開 API を変更する場合は README、仕様一覧、ドキュメントサイトのコンポーネント一覧と使用例も更新します。
